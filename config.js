@@ -18,10 +18,10 @@ window.EVENT_CONFIG = {
    * name 을 바꾸면 구글 시트 Apps Script(Code.gs)의 PRIZES 목록도 같이 바꿔 주세요. */
   prizes: [
     { name: "3단 접이식 우산",  label: "3단\n접이식 우산",  weight: 2,  color: "#0A2B5E", text: "#FFFFFF" },
-    { name: "에코백",           label: "에코백",            weight: 3,  color: "#F2B233", text: "#0A2B5E" },
-    { name: "키링",             label: "키링",              weight: 10, color: "#DCE5F3", text: "#0A2B5E" },
-    { name: "합격기원 찹쌀떡",  label: "합격기원\n찹쌀떡",  weight: 40, color: "#3E5F92", text: "#FFFFFF" },
-    { name: "합격기원 카드",    label: "합격기원\n카드",    weight: 50, color: "#FCEBC4", text: "#0A2B5E" }
+    { name: "에코백",           label: "에코백",            weight: 4,  color: "#F2B233", text: "#0A2B5E" },
+    { name: "키링",             label: "키링",              weight: 4,  color: "#DCE5F3", text: "#0A2B5E" },
+    { name: "합격기원 찹쌀떡",  label: "합격기원\n찹쌀떡",  weight: 50, color: "#3E5F92", text: "#FFFFFF" },
+    { name: "합격기원 카드",    label: "합격기원\n카드",    weight: 40, color: "#FCEBC4", text: "#0A2B5E" }
   ],
 
   /* 경품 소진 안내 (룰렛·결과 화면에 표시) */
