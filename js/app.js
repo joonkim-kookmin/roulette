@@ -66,9 +66,9 @@
   }
 
   /* 구글 시트 연동 */
-  async function api(payload) {
+  async function apiOnce(payload) {
     var ctrl = new AbortController();
-    var timer = setTimeout(function () { ctrl.abort(); }, 10000);
+    var timer = setTimeout(function () { ctrl.abort(); }, 15000);
     try {
       var res = await fetch(C.sheetUrl, {
         method: 'POST',
@@ -77,9 +77,22 @@
         signal: ctrl.signal
       });
       var json = await res.json();
-      if (!json.ok) throw new Error(json.error || 'server');
+      if (!json.ok) { var err = new Error(json.error || 'server'); err.code = json.error; throw err; }
       return json;
     } finally { clearTimeout(timer); }
+  }
+  /* 연결이 끊기거나 서버가 바쁠 때 잠시 뒤 다시 시도 (최대 3번) */
+  async function api(payload) {
+    var waits = [0, 1500, 3500], last;
+    for (var i = 0; i < waits.length; i++) {
+      if (waits[i]) await new Promise(function (r) { setTimeout(r, waits[i]); });
+      try { return await apiOnce(payload); }
+      catch (e) {
+        last = e;
+        if (e && e.code && e.code !== 'busy' && e.code !== 'server') throw e; // 번호 형식 오류 등은 재시도 안 함
+      }
+    }
+    throw last;
   }
 
   /* ---------------- 화면 전환 ---------------- */
@@ -129,9 +142,14 @@
 
         var rec = loadStore()[state.hash] || null;
         if (C.sheetUrl) {
-          var r = await api({ action: 'check', phone: d });
-          rec = r.exists ? { prize: r.prize, giftId: r.giftId, code: r.code, time: r.time, count: r.count || 1, received: !!r.received } : null;
-          if (rec) saveRecord(state.hash, rec);
+          try {
+            var r = await api({ action: 'check', phone: d });
+            rec = r.exists ? { prize: r.prize, giftId: r.giftId, code: r.code, time: r.time, count: r.count || 1, received: !!r.received } : null;
+            if (rec) saveRecord(state.hash, rec);
+          } catch (netErr) {
+            // 시트가 응답하지 않아도 이벤트는 계속: 이 기기 기록만으로 진행
+            if (netErr && netErr.code === 'invalid_phone') throw netErr;
+          }
         }
         state.prev = rec;
         if (rec) return showAlready(rec);
