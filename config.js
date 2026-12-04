@@ -22,8 +22,8 @@ window.EVENT_CONFIG = {
     { id: "gift_1", name: "3단 접이식 우산",  label: "3단\n접이식 우산",  weight: 2,  color: "#0A2B5E", text: "#FFFFFF" },
     { id: "gift_2", name: "에코백",           label: "에코백",            weight: 4,  color: "#F2B233", text: "#0A2B5E" },
     { id: "gift_3", name: "키링",             label: "키링",              weight: 4,  color: "#DCE5F3", text: "#0A2B5E" },
-    { id: "gift_4", name: "합격기원 찹쌀떡",  label: "합격기원\n찹쌀떡",  weight: 50, color: "#3E5F92", text: "#FFFFFF" },
-    { id: "gift_5", name: "합격기원 카드",    label: "합격기원\n카드",    weight: 40, color: "#FCEBC4", text: "#0A2B5E" }
+    { id: "gift_4", name: "합격기원 찹쌀떡",  label: "합격기원\n찹쌀떡",  weight: 70, color: "#3E5F92", text: "#FFFFFF" },
+    { id: "gift_5", name: "합격기원 카드",    label: "합격기원\n카드",    weight: 20, color: "#FCEBC4", text: "#0A2B5E" }
   ],
 
   /* 경품 소진 안내 (룰렛·결과 화면에 표시) */
