@@ -126,3 +126,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:col
 @media (prefers-reduced-motion: reduce){
   .screen,.pop{animation:none}
 }
+
+/* 당첨코드 QR */
+.qr-box{width:180px;height:180px;padding:8px;background:#fff;border:1px solid var(--line2);border-radius:12px;box-sizing:border-box}
+.qr-box svg{display:block;width:100%;height:100%}

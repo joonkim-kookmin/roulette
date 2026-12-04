@@ -13,15 +13,17 @@ window.EVENT_CONFIG = {
   questionsPerPlay: 3,
 
   /* ---------- 경품과 확률 ----------
-   * weight 는 확률(%)입니다. 합계가 100이 아니어도 비율로 계산됩니다.
-   * label 의 \n 은 룰렛 칸 안에서 줄바꿈입니다.
-   * name 을 바꾸면 구글 시트 Apps Script(Code.gs)의 PRIZES 목록도 같이 바꿔 주세요. */
+   * id     : 구글 시트와 맞추는 고유값(gift_1, gift_2 …). 한 번 정하면 바꾸지 마세요.
+   *          경품을 새로 추가할 때는 아직 안 쓴 번호(gift_6, gift_7 …)를 붙이면 됩니다.
+   * name   : 경품 이름. 자유롭게 바꿔도 되고, Apps Script 는 고칠 필요가 없습니다.
+   * weight : 확률(%). 합계가 100이 아니어도 비율로 계산됩니다.
+   * label  : 룰렛 칸 글자. \n 은 줄바꿈입니다. */
   prizes: [
-    { name: "3단 접이식 우산",  label: "3단\n접이식 우산",  weight: 2,  color: "#0A2B5E", text: "#FFFFFF" },
-    { name: "에코백",           label: "에코백",            weight: 4,  color: "#F2B233", text: "#0A2B5E" },
-    { name: "키링",             label: "키링",              weight: 4,  color: "#DCE5F3", text: "#0A2B5E" },
-    { name: "합격기원 찹쌀떡",  label: "합격기원\n찹쌀떡",  weight: 50, color: "#3E5F92", text: "#FFFFFF" },
-    { name: "합격기원 카드",    label: "합격기원\n카드",    weight: 40, color: "#FCEBC4", text: "#0A2B5E" }
+    { id: "gift_1", name: "3단 접이식 우산",  label: "3단\n접이식 우산",  weight: 2,  color: "#0A2B5E", text: "#FFFFFF" },
+    { id: "gift_2", name: "에코백",           label: "에코백",            weight: 4,  color: "#F2B233", text: "#0A2B5E" },
+    { id: "gift_3", name: "키링",             label: "키링",              weight: 4,  color: "#DCE5F3", text: "#0A2B5E" },
+    { id: "gift_4", name: "합격기원 찹쌀떡",  label: "합격기원\n찹쌀떡",  weight: 50, color: "#3E5F92", text: "#FFFFFF" },
+    { id: "gift_5", name: "합격기원 카드",    label: "합격기원\n카드",    weight: 40, color: "#FCEBC4", text: "#0A2B5E" }
   ],
 
   /* 경품 소진 안내 (룰렛·결과 화면에 표시) */
@@ -53,6 +55,11 @@ window.EVENT_CONFIG = {
       ["동의 거부", "동의를 거부할 수 있으며, 거부 시 이벤트 참여가 제한됩니다."]
     ]
   },
+
+  /* ---------- 담당자 스캔 페이지 (staff.html) ----------
+   * 학부모 결과 화면의 QR 을 담당자가 staff.html 에서 스캔해 조회·수령 처리합니다.
+   * PIN 은 여기가 아니라 Apps Script(Code.gs)의 STAFF_PIN 에서 정합니다. */
+  staffTitle: "경품 수령 확인",
 
   /* ---------- 구글 시트 연동 (선택) ----------
    * 비워두면: 이 기기(브라우저) 안에서만 중복 참여를 막습니다.

@@ -130,7 +130,7 @@
         var rec = loadStore()[state.hash] || null;
         if (C.sheetUrl) {
           var r = await api({ action: 'check', phone: d });
-          rec = r.exists ? { prize: r.prize, code: r.code, time: r.time, count: r.count || 1, received: !!r.received } : null;
+          rec = r.exists ? { prize: r.prize, giftId: r.giftId, code: r.code, time: r.time, count: r.count || 1, received: !!r.received } : null;
           if (rec) saveRecord(state.hash, rec);
         }
         state.prev = rec;
@@ -289,17 +289,27 @@
     });
   }
 
+  /* 경품 ID → 현재 config.js 의 경품 이름 (시트에 예전 이름이 남아 있어도 최신 이름으로 표시) */
+  function giftId(p, i) { return p.id || ('gift_' + (i + 1)); }
+  function prizeName(rec) {
+    for (var i = 0; i < PRIZES.length; i++) if (rec.giftId && giftId(PRIZES[i], i) === rec.giftId) return PRIZES[i].name;
+    return rec.prize || '';
+  }
+
   async function onSpinEnd(idx) {
     var prevCount = state.prev ? (state.prev.count || 1) : 0;
-    var rec = { prize: PRIZES[idx].name, code: makeCode(), time: new Date().toISOString(), count: prevCount + 1, received: false };
+    var rec = { prize: PRIZES[idx].name, giftId: giftId(PRIZES[idx], idx), code: makeCode(), time: new Date().toISOString(), count: prevCount + 1, received: false };
     var warn = '';
     if (C.sheetUrl) {
       try {
-        var r = await api({ action: 'record', phone: state.phone, prize: rec.prize, code: rec.code });
+        var r = await api({ action: 'record', phone: state.phone, giftId: rec.giftId, prize: rec.prize, code: rec.code });
         if (r.locked) {
-          rec = { prize: r.prize, code: r.code, time: r.time, count: r.count || 1, received: true };
+          rec = { prize: r.prize, giftId: r.giftId, code: r.code, time: r.time, count: r.count || 1, received: true };
           warn = '이미 경품을 수령한 번호라 기존 결과로 안내드려요.';
-        } else if (r.count) { rec.count = r.count; }
+        } else {
+          if (r.count) rec.count = r.count;
+          if (r.code) rec.code = r.code; // 서버가 겹치지 않게 확정한 당첨코드
+        }
       } catch (e) {
         warn = '당첨 기록 전송에 실패했어요. 이 화면을 안내 데스크에 그대로 보여주세요.';
       }
@@ -327,8 +337,24 @@
     var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
     $('rClock').textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
   }
+  /* 당첨코드 QR (담당자가 staff.html 로 스캔) — QR 안에는 당첨코드만 담김 */
+  function renderQR(el, code, received) {
+    if (!el) return;
+    if (!code || received || typeof window.qrcode !== 'function') { el.hidden = true; el.innerHTML = ''; return; }
+    try {
+      var qr = window.qrcode(0, 'M');
+      qr.addData(String(code));
+      qr.make();
+      el.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+      var svg = el.querySelector('svg');
+      if (svg) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', '당첨코드 ' + code + ' QR 코드'); }
+      el.hidden = false;
+    } catch (e) { el.hidden = true; }
+  }
+
   function showResult(rec, warn) {
-    $('rPrize').textContent = rec.prize;
+    $('rPrize').textContent = prizeName(rec);
+    renderQR($('rQr'), rec.code, rec.received);
     $('rPrize').classList.remove('pop'); void $('rPrize').offsetWidth; $('rPrize').classList.add('pop');
     $('rCode').textContent = rec.code;
     $('rPhone').textContent = maskPhone(state.phone);
@@ -340,7 +366,8 @@
     show('result');
   }
   function showAlready(rec) {
-    $('aPrize').textContent = rec.prize;
+    $('aPrize').textContent = prizeName(rec);
+    renderQR($('aQr'), rec.code, rec.received);
     $('aCode').textContent = rec.code || '-';
     $('aPhone').textContent = maskPhone(state.phone);
     $('aTime').textContent = fmtTime(rec.time);

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A2B5E">
+<meta name="robots" content="noindex, nofollow">
+<title>경품 수령 확인 | 담당자 전용</title>
+<link rel="preload" href="fonts/KMU80-HaeongSans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/KMU80-SungkokSemiSerif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .staff-tag{display:inline-block;align-self:flex-start;padding:3px 10px;border-radius:999px;background:var(--navy);color:#fff;font-size:12px;font-weight:700}
+  .cam{position:relative;width:100%;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:#0A2B5E;display:flex;align-items:center;justify-content:center}
+  .cam video{width:100%;height:100%;object-fit:cover;display:block}
+  .cam .frame{position:absolute;inset:18%;border:3px solid var(--gold);border-radius:16px;pointer-events:none}
+  .cam .cam-msg{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:#fff;font-size:15px;text-align:center;padding:24px}
+  .row{display:flex;gap:8px}
+  .row .input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:3px}
+  .row .btn{width:auto;flex:0 0 96px}
+  .badge{align-self:center;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:700}
+  .badge.ok{background:#E3F1E7;color:#1C6B3A}
+  .badge.no{background:#FDF0EF;color:#B3261E}
+  .badge.warn{background:var(--cream);color:#7A4B00}
+  .st-result{border-width:2px}
+  .st-result.ok{border-color:#1C6B3A}
+  .st-result.no{border-color:#B3261E}
+  .st-result.warn{border-color:#F2B233}
+  .st-msg{margin:0;font-size:15px;line-height:22px;color:var(--ink2);text-align:center}
+  .linkbtn{background:none;border:0;padding:8px;color:var(--ink3);font-size:13px;text-decoration:underline;cursor:pointer;align-self:center;font-family:inherit}
+</style>
+</head>
+<body>
+<main class="app">
+
+  <header class="top">
+    <span class="staff-tag">담당자 전용</span>
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1 id="pageTitle">경품 수령 확인</h1>
+  </header>
+
+  <!-- 1. PIN -->
+  <section class="screen" id="screen-pin">
+    <form class="card" id="pinForm" novalidate>
+      <label class="field-label" for="pin">담당자 PIN</label>
+      <input class="input" id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="숫자 PIN 입력">
+      <p class="hint">PIN 은 이 기기에만 저장되며, 아래 [로그아웃]으로 지울 수 있어요.</p>
+      <p class="error" id="pinError" role="alert"></p>
+      <button class="btn btn-primary" type="submit" id="pinBtn">확인</button>
+    </form>
+  </section>
+
+  <!-- 2. 스캔 -->
+  <section class="screen" id="screen-scan" hidden>
+    <div class="cam" id="cam">
+      <video id="video" playsinline muted hidden></video>
+      <div class="frame" id="camFrame" hidden></div>
+      <div class="cam-msg" id="camMsg">
+        <p style="margin:0">학부모 휴대폰의 <strong>당첨 QR</strong>을 비춰 주세요.</p>
+        <button class="btn btn-gold" type="button" id="camBtn" style="width:auto;padding:0 24px">카메라 켜기</button>
+      </div>
+    </div>
+    <canvas id="canvas" hidden></canvas>
+
+    <form class="card" id="codeForm" novalidate>
+      <label class="field-label" for="code">당첨코드 직접 입력</label>
+      <div class="row">
+        <input class="input" id="code" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="예) 7P9B">
+        <button class="btn btn-primary" type="submit">조회</button>
+      </div>
+      <p class="error" id="scanError" role="alert"></p>
+    </form>
+
+    <div class="card result st-result" id="stResult" hidden aria-live="polite">
+      <span class="badge" id="stBadge"></span>
+      <p class="result-prize" id="stPrize"></p>
+      <p class="st-msg" id="stMsg"></p>
+      <dl class="result-meta" id="stMeta">
+        <div><dt>당첨 코드</dt><dd id="stCode"></dd></div>
+        <div><dt>번호 뒷자리</dt><dd id="stPhone"></dd></div>
+        <div><dt>당첨 시각</dt><dd id="stTime"></dd></div>
+        <div><dt>룰렛 횟수</dt><dd id="stCount"></dd></div>
+        <div id="stRecvRow"><dt>수령 시각</dt><dd id="stRecv"></dd></div>
+      </dl>
+      <button class="btn btn-gold" type="button" id="receiveBtn" hidden>수령 처리</button>
+      <button class="btn btn-ghost" type="button" id="nextBtn">다음 스캔</button>
+    </div>
+
+    <button class="linkbtn" type="button" id="logoutBtn">로그아웃</button>
+  </section>
+
+</main>
+
+<script src="config.js"></script>
+<script src="js/vendor/jsQR.js"></script>
+<script src="js/staff.js"></script>
+</body>
+</html>
