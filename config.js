@@ -21,8 +21,8 @@ window.EVENT_CONFIG = {
   prizes: [
     { id: "gift_1", name: "장우산",           label: "장우산",              weight: 0,  color: "#0A2B5E", text: "#FFFFFF" },
     { id: "gift_2", name: "에코백",           label: "에코백",            weight: 0,  color: "#F2B233", text: "#0A2B5E" },
-    { id: "gift_3", name: "키링",             label: "키링",              weight: 4,  color: "#DCE5F3", text: "#0A2B5E" },
-    { id: "gift_4", name: "합격기원 찹쌀떡",  label: "합격기원\n찹쌀떡",  weight: 76, color: "#3E5F92", text: "#FFFFFF" },
+    { id: "gift_3", name: "키링",             label: "키링",              weight: 2,  color: "#DCE5F3", text: "#0A2B5E" },
+    { id: "gift_4", name: "합격기원 찹쌀떡",  label: "합격기원\n찹쌀떡",  weight: 78, color: "#3E5F92", text: "#FFFFFF" },
     { id: "gift_5", name: "합격기원 카드",    label: "합격기원\n카드",    weight: 20, color: "#FCEBC4", text: "#0A2B5E" }
   ],
 
