@@ -19,11 +19,10 @@ window.EVENT_CONFIG = {
    * weight : 확률(%). 합계가 100이 아니어도 비율로 계산됩니다.
    * label  : 룰렛 칸 글자. \n 은 줄바꿈입니다. */
   prizes: [
-    { id: "gift_1", name: "장우산",           label: "장우산",              weight: 0,  color: "#0A2B5E", text: "#FFFFFF" },
-    { id: "gift_2", name: "에코백",           label: "에코백",            weight: 0,  color: "#F2B233", text: "#0A2B5E" },
+    { id: "gift_1", name: "장우산",           label: "장우산",              weight: 1,  color: "#0A2B5E", text: "#FFFFFF" },
+    { id: "gift_2", name: "에코백",           label: "에코백",            weight: 1.5,  color: "#F2B233", text: "#0A2B5E" },
     { id: "gift_3", name: "키링",             label: "키링",              weight: 2,  color: "#DCE5F3", text: "#0A2B5E" },
-    { id: "gift_4", name: "합격기원 찹쌀떡",  label: "합격기원\n찹쌀떡",  weight: 78, color: "#3E5F92", text: "#FFFFFF" },
-    { id: "gift_5", name: "합격기원 카드",    label: "합격기원\n카드",    weight: 20, color: "#FCEBC4", text: "#0A2B5E" }
+    { id: "gift_6", name: "합격기원 찹쌀떡 + 카드", label: "찹쌀떡\n+ 카드", weight: 95.5, color: "#3E5F92", text: "#FFFFFF" }
   ],
 
   /* 경품 소진 안내 (룰렛·결과 화면에 표시) */
