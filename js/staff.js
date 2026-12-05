@@ -111,7 +111,7 @@
       cv.width = w; cv.height = h;
       ctx.drawImage(v, 0, 0, w, h);
       var img = ctx.getImageData(0, 0, w, h);
-      var hit = window.jsQR ? window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' }) : null;
+      var hit = window.jsQR ? window.jsQR(img.data, w, h, { inversionAttempts: 'attemptBoth' }) : null;
       if (hit && hit.data) {
         var code = normCode(hit.data);
         var now = Date.now();

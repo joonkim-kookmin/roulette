@@ -363,9 +363,14 @@
       var qr = window.qrcode(0, 'M');
       qr.addData(String(code));
       qr.make();
-      el.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
-      var svg = el.querySelector('svg');
-      if (svg) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', '당첨코드 ' + code + ' QR 코드'); }
+      // 흰 여백 4칸을 이미지 안에 포함 (다크모드에서도 스캔되도록) + 이미지로 그려 색 반전 방지
+      var cell = 7, size = (qr.getModuleCount() + 8) * cell; // 여백 4칸씩
+      var img = document.createElement('img');
+      img.src = qr.createDataURL(cell, cell * 4);
+      img.alt = '당첨코드 ' + code + ' QR 코드';
+      img.width = size; img.height = size;
+      el.innerHTML = '';
+      el.appendChild(img);
       el.hidden = false;
     } catch (e) { el.hidden = true; }
   }
