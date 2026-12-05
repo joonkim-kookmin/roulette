@@ -140,17 +140,10 @@
         state.phone = d;
         state.hash = await hashPhone(d);
 
+        // 시작할 때는 시트에 묻지 않음(부하 절감) — 이 기기 기록만 확인.
+        // 다른 기기에서 같은 번호로 참여한 경우는 결과 기록 때 시트가 판단
+        // (재도전으로 덮어쓰기, 이미 수령한 번호면 기존 결과로 안내)
         var rec = loadStore()[state.hash] || null;
-        if (C.sheetUrl) {
-          try {
-            var r = await api({ action: 'check', phone: d });
-            rec = r.exists ? { prize: r.prize, giftId: r.giftId, code: r.code, time: r.time, count: r.count || 1, received: !!r.received } : null;
-            if (rec) saveRecord(state.hash, rec);
-          } catch (netErr) {
-            // 시트가 응답하지 않아도 이벤트는 계속: 이 기기 기록만으로 진행
-            if (netErr && netErr.code === 'invalid_phone') throw netErr;
-          }
-        }
         state.prev = rec;
         if (rec) return showAlready(rec);
         startQuiz();
