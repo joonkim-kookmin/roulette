@@ -48,7 +48,7 @@ window.EVENT_CONFIG = {
    *                      (이미 참여한 번호는 입력하면 결과·QR 을 다시 볼 수 있어요)
    *                      화면을 열고 진행 중이던 분은 끝까지 진행돼요.
    * eventClosed: false → 다시 열기 */
-  eventClosed: true,
+  eventClosed: false,
   closedNotice: "선착순 기념품이 모두 소진되어 <strong>퀴즈 룰렛 이벤트가 마감</strong>되었어요. 참여해 주셔서 감사합니다!",
   retryNotice: "다시 도전하면 이번 결과는 새 결과로 바뀌어요. 경품은 마지막 결과 1개만 드려요.",
 
