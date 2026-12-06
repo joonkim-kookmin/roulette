@@ -114,7 +114,29 @@
   /* ---------------- 1. 시작 ---------------- */
   function initStart() {
     $('eyebrow').textContent = C.eyebrow || '';
-    $('bannerText').innerHTML = (C.banner || '').replace('3문제', (C.questionsPerPlay || 3) + '문제');
+    if (C.eventClosed) {
+      var bn = $('bannerText').parentNode;
+      // 마감 공지: 분홍 배경 + 글씨 3배(14px → 42px)
+      bn.style.background = '#FFD6E5'; bn.style.color = '#0A2B5E';
+      bn.style.alignItems = 'flex-start'; bn.style.padding = '20px 18px';
+      $('bannerText').style.fontSize = '42px'; $('bannerText').style.lineHeight = '1.35'; $('bannerText').style.fontWeight = '700';
+      var ic = bn.querySelector('svg'); if (ic) { ic.setAttribute('width', '44'); ic.setAttribute('height', '44'); ic.style.flex = '0 0 44px'; ic.style.marginTop = '6px'; }
+      // 마감: 번호 입력칸 숨김. 이 폰에 당첨 기록이 있으면 결과 보기 버튼만 표시
+      $('startForm').hidden = true;
+      var recs = loadStore(), last = null;
+      Object.keys(recs).forEach(function (k) {
+        var r = recs[k];
+        if (r && r.code && (!last || String(r.time) > String(last.time))) last = r;
+      });
+      if (last) {
+        var vb = document.createElement('button');
+        vb.type = 'button'; vb.className = 'btn btn-primary';
+        vb.textContent = '이 폰에서 받은 당첨 결과 보기';
+        vb.addEventListener('click', function () { state.phone = ''; state.prev = last; showAlready(last); });
+        $('startForm').parentNode.insertBefore(vb, $('startForm'));
+      }
+    }
+    $('bannerText').innerHTML = C.eventClosed ? (C.closedNotice || '선착순 기념품이 모두 소진되어 이벤트가 마감되었어요.') : (C.banner || '').replace('3문제', (C.questionsPerPlay || 3) + '문제');
     var cs = C.consent || {};
     $('consentTitle').textContent = cs.title || '개인정보 수집·이용 동의';
     $('consentRows').innerHTML = (cs.rows || []).map(function (r) {
@@ -144,13 +166,26 @@
         // 다른 기기에서 같은 번호로 참여한 경우는 결과 기록 때 시트가 판단
         // (재도전으로 덮어쓰기, 이미 수령한 번호면 기존 결과로 안내)
         var rec = loadStore()[state.hash] || null;
+        if (C.eventClosed) {
+          // 마감: 새 참여는 막고, 이미 참여한 번호만 결과를 다시 보여줌
+          if (!rec && C.sheetUrl) {
+            try {
+              var r = await api({ action: 'check', phone: d });
+              if (r.exists) { rec = { prize: r.prize, giftId: r.giftId, code: r.code, time: r.time, count: r.count || 1, received: !!r.received }; saveRecord(state.hash, rec); }
+            } catch (e2) {}
+          }
+          state.prev = rec;
+          if (rec) return showAlready(rec);
+          $('startError').textContent = '선착순 기념품이 모두 소진되어 새 참여는 마감되었어요. 참여해 주셔서 감사합니다.';
+          return;
+        }
         state.prev = rec;
         if (rec) return showAlready(rec);
         startQuiz();
       } catch (err) {
         $('startError').textContent = '연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요.';
       } finally {
-        btn.disabled = false; btn.textContent = '퀴즈 시작하기';
+        btn.disabled = false; btn.textContent = C.eventClosed ? '내 결과 확인하기' : '퀴즈 시작하기';
       }
     });
   }
@@ -332,12 +367,14 @@
 
   /* 재도전 가능 여부: 경품 수령 전 + 횟수 제한 이내 */
   function canRetry(rec) {
+    if (C.eventClosed) return false;
     if (!rec || rec.received) return !rec;
     var max = Number(C.maxPlaysPerPhone) || 0;
     return !max || (rec.count || 1) < max;
   }
   function retryNote(rec) {
     if (rec && rec.received) return '이미 경품을 받으셨어요. 경품은 번호 1개당 1개예요.';
+    if (C.eventClosed) return '선착순 기념품이 마감되어 다시 도전은 할 수 없어요. 이 화면을 안내 데스크에 보여주세요.';
     if (!canRetry(rec)) return '참여 가능 횟수를 모두 사용했어요. 이 화면을 안내 데스크에 보여주세요.';
     return C.retryNotice || '';
   }
@@ -385,7 +422,7 @@
     $('aPrize').textContent = prizeName(rec);
     renderQR($('aQr'), rec.code, rec.received);
     $('aCode').textContent = rec.code || '-';
-    $('aPhone').textContent = maskPhone(state.phone);
+    $('aPhone').textContent = state.phone ? maskPhone(state.phone) : '이 폰의 참여 기록';
     $('aTime').textContent = fmtTime(rec.time);
     $('aGuide').textContent = retryNote(rec);
     $('aRetryBtn').hidden = !canRetry(rec);
